@@ -1,0 +1,1128 @@
+\documentclass{ctexart}
+\usepackage{xeCJK}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{graphicx} 
+\usepackage{geometry}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{diagbox}
+\usepackage{xcolor}  % 用于代码高亮颜色
+\usepackage{tcolorbox} 
+\tcbuselibrary{breakable} % 新增：加载 breakable 库
+\usepackage{amsmath}
+\usepackage{bm}  % 更好的粗体数学符号
+\usepackage{wrapfig}
+% 定义简化命令
+\newcommand{\vx}{\bm{x}}
+\newcommand{\vy}{\bm{y}}
+\newcommand{\vz}{\bm{z}}
+\newcommand{\vl}{\bm{l}}
+\newcommand{\vt}{\bm{t}}
+\newcommand{\vc}{\bm{c}}
+\newcommand{\vd}{\bm{d}}
+\newcommand{\vb}{\bm{b}}
+\newcommand{\ve}{\bm{e}}
+\newcommand{\vv}{\bm{v}}
+\newcommand{\vq}{\alpha}
+\newcommand{\vs}{\bm{s}}
+\newcommand{\vu}{\bm{u}}
+\newcommand{\vg}{\bm{g}}
+\newcommand{\vtheta}{\bm{\theta}}
+\newcommand{\vzero}{\bm{0}}
+
+
+\lstset{
+    backgroundcolor=\color{gray!10},  % 背景颜色
+    basicstyle=\ttfamily\small,      % 基本字体样式
+    breaklines=true,                 % 自动换行
+    frame=single,                    % 边框样式
+    numbers=left,                    % 显示行号
+    numberstyle=\tiny\color{gray},   % 行号样式
+    keywordstyle=\color{red},       % 关键字颜色
+    commentstyle=\color{green!40!black},  % 注释颜色
+    stringstyle=\color{orange},      % 字符串颜色
+    showstringspaces=false           % 不显示字符串中的空格
+}
+\geometry{
+    left=2cm,
+    right=2cm,
+    top=2cm,
+    bottom=1.6cm}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+
+% 修改：添加 breakable 选项，允许盒子跨页
+\newtcolorbox{mybox}[2][]{colback=#1!5!white, colframe=#1!75!black, fonttitle=\bfseries, title=#2, breakable}
+\begin{document}
+\title{Optimization Methods -- Mid-term Review}
+\date{}
+\author{}
+\maketitle
+\section*{前言}
+\textbf{本部分内容为最优化方法的课程复习，主要包括了一些重要的定义、性质、例题等。参考教材主要为北大高立《数值最优化方法》、人大《数据科学优化方法》，重点以老师给出的期末复习要点为主。}
+
+\textbf{若无特殊说明，本笔记在$f(\vx)$出现的时候，通常用$g(\vx)$表示$\nabla f(\vx)$，$G(\vx)$表示$\nabla^2 f(\vx)$。}
+
+\section{无约束最优化}
+\subsection{最优性条件}
+\subsubsection{充分条件}
+\begin{mybox}[blue]{定义：局部/全局最优解}
+局部最优解：若存在$\epsilon>0$，使得对任意满足$\|\vy-\vx^*\|<\epsilon$的$\vy$，都有$f(\vy)\ge f(\vx^*)$，则称$\vx^*$为$f(\vx)$的局部最优解。
+
+全局最优解：$\forall\vy\in R^n$，都有$f(\vy)\ge f(\vx^*)$，则称$\vx^*$为$f(\vx)$的全局最优解。
+\end{mybox}
+
+\begin{mybox}[red]{定理：最优解的充分/必要条件}
+设$f(\vx)$在$\vx^*$的某邻域内二阶可微，则
+\begin{enumerate}
+    \item \textbf{充分条件：}若$g(\vx^*)=0$且$G(\vx)$正定，则$\vx^*$为$f(\vx)$的严格局部极小点；
+    \item \textbf{一阶必要条件：}若$f(\vx)\in C^1, \vx^*$为$f(\vx)$的局部极小点，则$g(\vx^   *)=0$。
+    \item \textbf{二阶必要条件：}若$f(\vx)\in C^2, \vx^*$为$f(\vx)$的局部极小点，则$G(\vx^*)$半正定。
+\end{enumerate}
+
+\textbf{证明：（1）}\[f(\vx^*+\Delta \vx)-f(\vx)=\dfrac{1}{2}\vx^T G(\vx^*+\xi \Delta\vx)\vx\geq 0\]
+\textbf{（2）}若否，则必存在$\vd$使得$g^T(\vx)\vd<0$。
+
+由二阶可微知：$g(\vx)$连续，则$\exists\alpha\: s.t.\: g^T(\vx+\beta\vd)\vd<0$对$\forall\beta\in(0,\alpha)$成立。
+
+则$\forall \alpha_1\in(0,\alpha)$，都有
+\[f(\vx+\alpha_1\vd)-f(\vx)=g^T(\vx+\xi\Delta\vd)\vd<0\]与极小定义矛盾！
+
+\textbf{（3）}由极小值定义：$\exists \epsilon>0$，使得$\forall\vd$且$\|\vd\|<\epsilon$，都有
+\[f(\vx+\vd)-f(\vx)=\dfrac{1}{2}\vd^T G(\vx+\xi\Delta\vd)\vd\geq 0\]
+
+由二阶导数的连续性知$G(\vx)$半正定。
+\end{mybox}
+
+\begin{mybox}[blue]{凸函数的最优性条件}
+\textbf{凸函数的局部最优解必定是全局最优的。}
+
+\textbf{证明： }若$\vx^*$是局部最优的，设$\vx_0$是全局最优的
+
+则$\forall\lambda\in(0,1), f(\lambda\vx^*+(1-\lambda)\vx_0)\leq \lambda f(\vx^*)+(1-\lambda)f(\vx_0)\leq f(\vx^*)$
+
+当$\lambda\to0$的时候，$\lambda\vx^*+(1-\lambda)\vx_0$进入$\vx^*$的邻域，这与其局部最优性矛盾。
+    
+\end{mybox}
+
+
+\subsubsection{线搜索方法的框架和准则}
+\begin{mybox}[blue]{线搜索方法的基本结构}
+\begin{enumerate}
+    \item 选择初始点$\vx^0$，设迭代次数$k=0$；
+    \item 先检查终止性条件，若满足则break；
+    \item 确定迭代方向$\vd_k$；
+    \item 确定迭代步长$\vq_k$（保证$f(\vx_k+\vq_k\vd_k)<f(\vx_k)$），计算$\vx_{k+1}=\vx_k+\vq_k\vd_k$后转2。
+\end{enumerate}
+
+这里列出的是\textbf{最一般的方法论}。什么是终止性条件？怎么确定迭代方向？怎么确定迭代步长？这几个问题便是本课程研究的主要问题。
+\end{mybox}
+
+\begin{mybox}[blue]{终止性条件}
+\begin{enumerate}
+    \item $|g(\vx)|<\epsilon$时终止。
+    \item $|\vx_k-\vx_{k+1}|<\epsilon$时终止。
+    \item $|f_k-f_{k+1}|<\epsilon$时终止。
+\end{enumerate}
+\end{mybox}
+
+\begin{mybox}[blue]{收敛速度}
+\begin{enumerate}
+    \item \textbf{线性收敛：}$\displaystyle\lim_{n\to\infty}\dfrac{|\vx_{k+1}-\vx^*|}{|\vx_k-\vx^*|}=a\in(0,1)$
+    \item \textbf{次线性收敛：}$\displaystyle\lim_{n\to\infty}\dfrac{|\vx_{k+1}-\vx^*|}{|\vx_k-\vx^*|}=1$
+    \item \textbf{超线性收敛：}$\displaystyle\lim_{n\to\infty}\dfrac{|\vx_{k+1}-\vx^*|}{|\vx_k-\vx^*|}=0$
+    \item \textbf{二阶收敛：}$\displaystyle\lim_{n\to\infty}\dfrac{|\vx_{k+1}-\vx^*|}{|\vx_k-\vx^*|^2}=a\in R $
+    \item \textbf{注：有时函数性质不好，也可以用$f(\vx_k)-f(\vx^*), ||g(\vx_k)||$的阶代替$\vx-\vx^*$。}
+\end{enumerate}
+\end{mybox}
+
+\subsection{一维线搜索}
+\textbf{一维线搜索研究的是，当迭代方向给定时，如何选取恰当的步长，使得函数值得以下降。为什么要研究这个问题？因为在后续介绍的许多方法里，都是着重研究如何确定下降方向（例如负梯度方法，牛顿法），在确定方向之后，确定步长采取的方法是统一的，即此处讨论的一维线搜索。}
+
+\subsubsection{精确线搜索}
+\begin{mybox}[blue]{精确线搜索的定义与性质}
+    对于某点$\vx_k$和下降方向$\vd_k$，寻找$\vq_k=\min_{\vq\in R^n} f(\vx_k+\vq_k\vd_k)$，令$\vx_{k+1}=\vx_k+\vq_k\vd_k$完成迭代。这一过程即为精确线搜索。
+
+    \textbf{性质：}由最小：\[\dfrac{\partial f(\vx_k+\vq_k\vd_k)}{\partial\vq_k}=\vd_k^Tg(\vx_k+\vq_k\vd_k)=\vd_k^Tg(\vx_{k+1})=0\]
+
+    \textbf{几何直观：}每一步的迭代方向$\vd_k$都与下一个迭代点$\vx_{k+1}$处的梯度正交。
+
+    \textbf{缺点：}找到这样的一个$\vq_k$，对于很多形式复杂的函数而言，是很困难的事情。
+\end{mybox}
+\textbf{精确线搜索的每一步都在最贪心地谋求下降最快的步长。但对于很多问题，贪心算法得到的解并不一定是正确的。那么精确线搜索的“贪心算法”，是否能确保迭代序列最终收敛，使得迭代能达到停止条件呢？}
+
+\textbf{为此，我们每提出一个优化方法，应该对其收敛性进行证明，以确保其能够正常使用。}
+\begin{mybox}[red]{精确线搜索的收敛性定理}
+    在以下条件下，精确线搜索的迭代必能终止（采取终止条件：$|g(\vx_k)|<\epsilon$）
+    \begin{enumerate}
+        \item 定义水平集$L(\vx_0)=\{\vx|f(\vx)\leq f(\vx_0)\}$，在水平集上$f(\vx)$有下界；
+        
+        \textbf{理解：}水平集包含了迭代点列里出现的所有数，这一条件确保了$f$有最小值（不然当然无法终止）。
+
+        \item $g(\vx)$一致连续（或者弱一点，$|G(\vx)|$一致有界）；
+
+        \item 下降方向$\vd_k$与负梯度方向$-g_k$的夹角一致小于$\dfrac{\pi}{2}$（即：$\exists \theta$使得 $<\vd_k, -g_k>\in(0,\dfrac{\pi}{2}-\theta)$）。
+        
+        \textbf{理解：}保证每一步都有一些下降，避免最后下降量趋于0的情况。
+    \end{enumerate}
+
+\textbf{证明：反证法，假设存在点列使得}$|g(\vx_k)|>t>0$\textbf{恒成立}。
+
+由中值定理，迭代的下降量为：
+\[f(\vx_k+\vq\vd_k)-f(\vx_k)=\vq g^T(\vx_k+\xi\vd_k)\vd_k\]
+{\color{red}\textbf{分析思路：}我们企图寻找$\vq$使得右侧尽可能小。当$\vq$很小的时候，由一致连续，梯度$g^T(\vx_k+\xi\vd_k)$会接近于$g(\vx_k)$，我们可以直接用$g(\vx_k)$取代$g^T(\vx_k+\xi\vd_k)$进行分析。
+此时梯度与下降方向夹角的余弦值一致小于0，而梯度的模长又一致大于0，因此右边就是一个比较负的负数，那么每次迭代都有一定的下降值，最后肯定会与有下界的条件矛盾。}
+\newline
+
+由一致连续性：$\forall\epsilon>0, \:\exists\delta>0, \: ||g(\vx_1)-g(\vx_2)||<\epsilon$对$||x_1-x_2||\leq\delta$成立。
+
+则取$\vq$使得$||\vq\vd_k||=\delta$，$\epsilon$待定。
+\begin{align*}
+    f(\vx_k+\vq\vd_k)-f(\vx_k)&=\vq g^T(\vx_k+\xi\vd_k)\vd_k\\
+    &=\vq g^T(\vx_k)\vd_k+\vq(g^T(\vx_k+\xi\vd_k)-g^T(\vx_k))\vd_k\\
+    &\leq -\delta t\sin\theta +\delta\epsilon
+\end{align*}
+
+由此，取$\epsilon=\dfrac{t\sin\theta}{2}$，即可得到$f(\vx_k+\vq\vd_k)-f(\vx_k)\leq -\dfrac{1}{2}\delta t\sin\theta$
+
+由精确线搜索性质：$f(\vx_{k+1})-f(\vx_k)\leq f(\vx_k+\vq\vd_k)-f(\vx_k)\leq -\dfrac{1}{2}\delta t\sin\theta$（此处的$\delta,\theta, t$均为定值）
+
+这将会与条件1有下界矛盾！
+
+\end{mybox}
+
+% 精确线搜索的方法
+\begin{mybox}[red]{精确线搜索的方法}
+对于一维精确线搜索，常用的方法包括：(以下记$\phi(\alpha)=\dfrac{\partial f(\vx_k+\alpha\vd_k)}{\partial \alpha}=g^T(\vx_k+\alpha\vd_k)\vd_k$)
+\begin{enumerate}
+    \item \textbf{二分法：} 利用导数符号变化寻找使得 $g^T(\vx_k+\alpha\vd_k)\vd_k=0$ 的步长。
+    
+    要求目标函数可导且导数在区间内变化符号。
+    \begin{enumerate}
+    \item \textbf{二分法伪代码：}
+    \begin{lstlisting}
+Given interval [a, b]
+repeat
+    mid = (a + b) / 2
+    if phi'(mid) * phi'(a) < 0
+        b = mid
+    else
+        a = mid
+until |phi'(mid)| < epsilon
+return mid
+    \end{lstlisting}
+    \end{enumerate}
+    \item \textbf{黄金分割法：} 
+    
+    不依赖导数，仅利用函数值比较逐步缩小区间，最终逼近最优步长。适用于一般单峰函数。
+    \begin{enumerate}
+    \item \textbf{黄金分割法伪代码：}
+    \begin{lstlisting}
+Set tau = (sqrt(5) - 1) / 2
+Initialize interval [a, b]
+Compute x1 = b - tau * (b - a)
+Compute x2 = a + tau * (b - a)
+repeat
+    if phi(x1) < phi(x2)
+        b = x2
+        x2 = x1
+        x1 = b - tau * (b - a)
+    else
+        a = x1
+        x1 = x2
+        x2 = a + tau * (b - a)
+until |b - a| < epsilon
+return (a + b) / 2
+    \end{lstlisting}
+    \end{enumerate}
+    \item \textbf{抛物线插值法：} 
+    
+    用三个点的函数值构造抛物线近似，取抛物线最小点作为下一次搜索点。适合函数较平滑、迭代点接近最优时使用。
+    \begin{enumerate}
+    \item \textbf{抛物线插值伪代码：}
+    \begin{lstlisting}
+Pick three initial points x1 < x2 < x3
+repeat
+    Fit parabola through (x1,phi1),(x2,phi2),(x3,phi3)
+    Compute minimizer x_new
+    Replace one of x1,x2,x3 which has the biggset function value with x_new
+until convergence
+return x_new
+    \end{lstlisting}
+    \end{enumerate}
+    \item \textbf{混合方法：} 将黄金分割法用于区间缩小，将抛物线插值用于提高局部精确度（例如 Brent 方法）。
+    \begin{enumerate}
+    \item \textbf{混合方法伪代码：}
+    \begin{lstlisting}
+Initialize [a, b], compute x = midpoint
+repeat
+    Use parabola interpolation to compute x_parabola
+    if x_parabola is inside [a, b] and acceptable
+        x_new = x_parabola
+    else
+        x_new = golden_section_step(a, b)
+    Update interval [a, b] using x_new
+until |b - a| < epsilon
+return x_new
+    \end{lstlisting}
+    \end{enumerate}
+\end{enumerate}
+
+实际使用中，精确线搜索常采用上述方法的组合，以同时保证收敛速度与计算效率。
+\end{mybox}
+
+
+\subsubsection{非精确线搜索}
+\textbf{由于“精确”带来的繁杂计算量，因此，我们没必要贪心地要求每一次的下降“物尽所用”，只要能保证函数不上升就行了。也就是说，为了计算的简单，稍微放慢一点下降的速度。}
+
+\textbf{由此便有了另外一类一维线搜索方法：}
+\begin{mybox}[blue]{非精确线搜索}
+
+\noindent % 防止首行缩进
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[height=0.5\textwidth]{1.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+    对于某点$\vx_k$和下降方向$\vd_k$，寻找$\vq_k$，令$\vx_{k+1}=\vx_k+\vq_k\vd_k$使得$f(\vx_{k+1})<f(\vx_k)$即可完成迭代。\textbf{这一过程即为非精确线搜索。}
+\newline
+
+但如果只要求这个下降的条件，可能会出现：下降量到最后趋于0，总下降量有限的状况（如图(a)）。因此，我们需要对非精确线搜索做出更多的限制，确保每一步的下降量不要过小。
+\end{minipage}
+\end{mybox}
+
+\begin{mybox}[blue]{准则1: Goldstein准则}
+    \[\begin{cases}
+        f(\vx_{k}+\vq_k\vd_k)<f(\vx_k)+\rho g_k^T\vd_k\vq_k\quad \text{充分下降}\\
+        f(\vx_{k}+\vq_k\vd_k)>f(\vx_k)+(1-\rho) g_k^T\vd_k\vq_k\quad\text{步长不太小}
+    \end{cases}\]其中$\rho\in(0,1)$.
+
+    这一方法排除了0的邻域，保证了迭代点列的每一步迭代不太小，从而确保迭代次数不太大。
+\end{mybox}
+
+\begin{mybox}[red]{非精确线搜索的收敛性（Goldstein准则）}
+    在以下条件下，采用Goldstein准则的非精确线搜索必能终止：（梯度极限为0）
+    \begin{enumerate}
+        \item 在水平集$L(\vx_0)=\{\vx|f(\vx)\leq f(\vx_0)\}$上$f(\vx)$有下界；
+        \item $g(\vx)$满足L-Lipschitz条件（即L-光滑）；
+        \item 下降方向$\vd_k$与负梯度方向$-g_k$的夹角一致小于$\dfrac{\pi}{2}$（即：$\exists \theta$使得 $<\vd_k, -g_k>\in(0,\dfrac{\pi}{2}-\theta)$）。
+    \end{enumerate}
+
+\textbf{证明：}一方面：
+\begin{align*}
+    (1-\rho)\vq_k g^T(\vx_k)\vd_k & \leq f(\vx_k+\vq_k\vd_k)-f(\vx_k)\\
+    &=\alpha_kg^T(\vx_k+\xi\vd_k)\vd_k\\
+    &=\alpha_k g^T(\vx_k)\vd_k+\alpha_k (g^T(\vx_k+\xi\vd_k)-g^T(\vx_k))\vd_k\\
+    &\leq \vq_k g^T(\vx_k)\vd_k+L\vq_k^2||\vd_k||^2
+\end{align*}
+
+解得\[\vq_k\geq\dfrac{-\rho g^T(\vx_k)\vd_k}{L||\vd_k||^2}\geq\dfrac{\rho||g(\vx_k)||\cos\theta}{L||\vd_k||}\]
+
+则\begin{align*}
+   f(\vx_k+\vq_k\vd_k)-f(\vx_k)&\leq \rho\alpha_kg^T(\vx_k)\vd_k\\ 
+   &\leq -\dfrac{\rho||g(\vx_k)||\cos\theta}{L||\vd_k||}\rho||g(\vx_k)||||\vd_k||\cos\theta\\
+   &=-\dfrac{\rho^2\cos^2\theta}{L}||g(\vx_k)||^2
+\end{align*}
+即\[\displaystyle\sum_{i=0}^{n}||g(\vx_k)||^2\leq \dfrac{L}{\rho^2\cos^2\theta}(f(\vx_0)-f(\vx_n))<+\infty\]
+
+由级数的收敛性知$||g(\vx_n)||\to0$。
+\end{mybox}
+
+
+\begin{mybox}[blue]{准则2: Wolfe准则}
+    \[\begin{cases}
+        f(\vx_{k}+\vq_k\vd_k)<f(\vx_k)+\rho_1 g_k^T\vd_k\vq_k\\
+        g(\vx_{k}+\vq_k\vd_k)^T \vd_k>\rho_2 g_k^T\vd_k
+    \end{cases}\]其中$0<\rho_1<\rho_2< 1$.
+
+    \textbf{对第二个不等式的理解：}设一元函数$\phi(\alpha)=f(\vx_k+\alpha\vd_k)$，则我们要求$\phi'(\alpha)>\rho_2\phi'(0)$
+
+    这一方法同样排除了0的邻域，保证了每一步迭代不太小。
+    
+    同时也有强Wolfe准则：第二个不等式加强为
+    \[|g(\vx_{k}+\vq_k\vd_k)^T \vd_k| < \rho_2 |g_k^T\vd_k|\]
+    这个形式的目的是，防止新的迭代点梯度过大，越过极小值点过多。
+\end{mybox}
+
+\begin{mybox}[red]{非精确线搜索的收敛性（Wolfe准则）}
+在以下条件下，采用Wolfe准则的非精确线搜索必能终止：（梯度极限为0）
+    \begin{enumerate}
+        \item 在水平集$L(\vx_0)=\{\vx|f(\vx)\leq f(\vx_0)\}$上$f(\vx)$有下界；
+        \item $g(\vx)$满足L-Lipschitz条件（即L-光滑）；
+        \item 下降方向$\vd_k$与负梯度方向$-g_k$的夹角一致小于$\dfrac{\pi}{2}$（即：$\exists \theta$使得 $<\vd_k, -g_k>\in(0,\dfrac{\pi}{2}-\theta)$）。
+    \end{enumerate}
+
+    \textbf{证明：}和前面类似的，我们要利用条件（2）解一个步长$\alpha_k$的下界，这时要利用L-光滑的一阶版本：
+    \[||\vd_k^T(g(\vx_{k+1})-g(\vx_k))||\leq L||\vd_k||||\vx_{k+1}-\vx_k||=L\alpha_k||\vd_k||^2\]
+
+    则有
+    \[\vd_k^T g(\vx_{k+1})\leq \vd_k^T g(\vx_k)+L\alpha_k||\vd_k||^2\]
+
+    结合（2），代入上式有\[\rho_2\vd_k^T g(\vx_{k})\leq \vd_k^T g(\vx_k)+L\alpha_k||\vd_k||^2\]
+
+    解得\[\alpha_k\geq \dfrac{(\rho_2-1)\vd_k^T g(\vx)}{L||\vd_k||^2}\]
+
+    \textbf{接下来的思路和Goldstein很相似，把这个对步长的下界估计代入（1）：}
+    \[f(\vx_{k+1})-f(\vx_k)<\rho_1g^T(\vx_k)\vd_k\dfrac{(\rho_2-1)\vd_k^T g(\vx_k)}{L||\vd_k||^2}=\dfrac{\rho_1(\rho_2-1)||g(\vx_k)||^2\sin^2\mu}{L}\]
+    \[\sum_{k=1}^{+\infty}||g(\vx_k)||^2\leq \dfrac{L}{\sin^2\mu \rho_1(1-\rho_2)}(f(\vx_0)-f(\vx_{k+1}))<+\infty\]
+
+    因此由级数收敛的必要性 $||g(\vx_k)||\to0$
+\end{mybox}
+\subsection{梯度下降法}
+\textbf{这是我们接触的第一个确定优化方向的算法。思想很简单：既然要求下降方向和梯度夹角为钝角，那干脆就直接取下降方向为负梯度方向，此时夹角为180度，必能保证下降。}
+\subsubsection{梯度下降法}
+\begin{mybox}[blue]{梯度下降法的迭代}
+\begin{enumerate}
+    \item 给定初值$\vx_0$，$k:=0$
+    \item 检查是否达到终止迭代的条件，若是则break；
+    \item 选取方向$\vd_k=-g(\vx_k)$；
+    \item 精确/非精确线搜索得到步长$\vq_k$，计算$\vx_{k+1}=\vx_k+\vq_k\vd_k$，$k:=k=1$后转2。
+\end{enumerate}
+\end{mybox}
+
+\textbf{在证明其收敛性之前，我们要先介绍几个条件：}
+\begin{mybox}[blue]{定义：光滑}
+    若$f(\vx)$满足：$|g(\vy)-g(\vx)|\leq L$，其中$L>0$，则称其$L$-光滑。
+
+    \textbf{直观理解：不太陡峭，二阶导（若有）不太大，即有上界L}
+\end{mybox}
+
+\begin{mybox}[red]{光滑的性质}
+    \begin{enumerate}
+        \item $|f(\vy)-f(\vx)-g(\vy)^T(\vy-\vx)|\leq\dfrac{L}{2}||\vy-\vx||^2$
+  
+        \textbf{证明：}\[LHS=|\int_{\vx}^{\vy}(g(\vt)-g(\vy))\dd \vt|\leq \int_{\vx}^{\vy}||(g(\vt)-g(\vy))||\dd \vt\leq L\int_{\vx}^{\vy}||\vt-\vy||\dd \vt=RHS\]
+
+        \item \textbf{再加上一个凸的条件，有：}\[f(\vx)-f(\vy)\leq g(\vx)(\vx-\vy)-\dfrac{1}{2L}||g(\vx)-g(\vy)||^2\]
+        
+        \textbf{证明：}令$\phi(\vy)=g(\vx)(\vx-\vy)-(f(\vx)-f(\vy))$，则只需证明$2L\phi(\vy)\geq ||\nabla\phi(\vy)||^2$
+
+        由凸性，求导可知$\phi(\vy)$也是L-光滑的凸函数，且$\vx$为最小值点，最小值为$0$
+
+        而注意到\[
+0 = \min_{\mathbf{\vt} \in \mathbb{R}^n} \phi(\mathbf{t}) \leq \min_{\mathbf{t} \in \mathbb{R}^n} \left\{ \phi(\vy) + \langle \nabla\phi(\vy), \mathbf{t} - \mathbf{y} \rangle + \frac{L}{2} \| \mathbf{t} - \mathbf{y} \|^2 \right\}
+\]
+
+\[
+= \min_{r \geq 0} \left\{ \phi(\vy) - r \| \nabla\phi(\vy) \| + \frac{L}{2} r^2 \right\}
+\]
+
+\[
+= \phi(\vy) - \frac{1}{2L} \| \nabla \phi(\vy) \|^2\]即有$2L\phi(\vy)\geq ||\nabla\phi(\vy)||^2$
+    \end{enumerate}
+
+    {\color{red}\textbf{注：这个性质加强了凸性的不等式！}如果只是凸，不等式右侧只有第一项。}
+\end{mybox}
+
+\begin{mybox}[red]{点列逐渐逼近最优解}
+    若$f$为L-光滑的凸函数，则$||\vx_{k+1}-\vx^*||\leq ||\vx_{k}-\vx^*||$。
+
+    \textbf{证明：}
+    \[||\vx_{k+1}-\vx^*||^2-||\vx_{k}-\vx^*||^2=\alpha_k^2||g_k||^2-2\alpha_k g_k^T(\vx_k-\vx^*)\]
+    
+    一方面，我们有
+    \[f(\vx_k)-f(\vx^*)\leq g_k^T(\vx_k-\vx^*)-\dfrac{1}{2L}||g_k||^2\]
+
+    因此\[\alpha_k^2\v||g_k||^2-2\alpha_k g_k^T(\vx_k-\vx^*)\leq ||g_k||^2\alpha_k(\alpha_k-\dfrac{1}{L})\leq 0\]
+
+    即$||\vx_{k+1}-\vx^*||\leq ||\vx_{k}-\vx^*||$。
+\end{mybox}
+
+\begin{mybox}[red]{梯度下降方法的收敛速度}
+\textbf{结论：若$f$为$\beta$-光滑凸函数，取步长$\alpha=\dfrac{1}{\beta}$，收敛速度为$O(\dfrac{1}{k})$（函数值意义）}
+
+对于梯度下降方法，第 $j$ 步的更新为
+\[
+\vx_{j+1}=\vx_j-\alpha_j g(\vx_j).
+\]
+
+由 $\beta$-光滑函数的定义有
+\begin{align*}
+f(\vx_{j+1})-f(\vx_j)&\le g(\vx_j)^\mathsf{T}(\vx_{j+1}-\vx_j)+\frac{\beta}{2}\|\vx_{j+1}-\vx_j\|^2\\
+&=-\alpha_j\Bigl(1-\frac{\beta\alpha_j}{2}\Bigr)\|g(\vx_j)\|^2
+\end{align*}
+
+
+令 $v_j=f(x_j)-f(x^*)$, $v_{j+1}=f(x_{j+1})-f(x^*)$，代入上式得
+\[
+v_{j+1}\le v_j-\alpha_j\Bigl(1-\frac{\beta\alpha_j}{2}\Bigr)\|g(\vx_j)\|^2.
+\]
+
+\textbf{下面想搞清楚$||g(\vx_k)||$和$v_k$的关系： }由凸性与 Cauchy--Schwarz 不等式，有
+\[
+v_j=f(\vx_j)-f(\vx^*)\le g(\vx_j)^\mathsf{T}(\vx_j-\vx^*)\le\|g(\vx_j)\|\,\|\vx_j-\vx^*\|\leq |g(\vx_j)\|\,\|\vx_0-\vx^*\|,
+\]
+代入上式得
+\[
+v_{j+1}\le v_j-\frac{\alpha_j\bigl(1-\frac{\beta\alpha_j}{2}\bigr)v_j^2}{\|\vx_0-\vx^*\|^2}.
+\]
+
+两边同时除以 $v_{j+1}v_j$，可得
+\[
+\frac{1}{v_j}\le\frac{1}{v_{j+1}}-\frac{\alpha_j\bigl(1-\frac{\beta\alpha_j}{2}\bigr)v_j}{\|\vx_0-\vx^*\|^2v_{j+1}}.
+\]
+
+由定理 4.1 可知 $v_{j+1}\le v_j$，因此 $v_{j+1}>0$，从而
+\[
+\frac{1}{v_{j+1}}-\frac{1}{v_j}\ge\frac{\alpha_j\bigl(1-\frac{\beta\alpha_j}{2}\bigr)v_j}{\|\vx_0-\vx^*\|^2v_{j+1}}
+    \ge\frac{\alpha_j\bigl(1-\frac{\beta\alpha_j}{2}\bigr)}{\|\vx_0-\vx^*\|^2}. \tag{4.2}
+\]
+
+将式 (4.2) 从 $j=0$ 加到 $j=k-1$，得
+\[
+\frac{1}{v_k}-\frac{1}{v_0}\ge\frac{\sum_{j=0}^{k-1}\alpha_j\bigl(1-\frac{\beta\alpha_j}{2}\bigr)}{\|\vx_0-\vx^*\|^2}.
+\]
+
+由于 $v_0>0$，故
+\[
+\frac{1}{v_k}\ge\frac{\sum_{j=0}^{k-1}\alpha_j\bigl(1-\frac{\beta\alpha_j}{2}\bigr)}{\|\vx_0-\vx^*\|^2},
+\]
+
+
+特别地，当步长为定值时，\[f(\vx_k)-f(\vx^*)\le\frac{2\beta\|\vx_0-\vx^*\|^2}{k}.
+\]
+
+
+
+\end{mybox}
+\subsubsection{最速下降法}
+\textbf{若在梯度下降中采取精确线搜索得到步长，则称为最速下降法。}
+
+\textbf{注1：}由于精确线搜索满足$\vd_k^T g_{k+1}=0$，因此$\vd_k^T\vd_{k+1}=0$，即\textbf{迭代方向正交}。
+
+\textbf{注2：}根据精确线搜索的收敛定理，该方法\textbf{全局收敛！}
+
+\begin{mybox}[green]{二次函数的最速下降法}
+    考虑二次函数$f(\vx)=\dfrac{1}{2}\vx^T G\vx -\vb^T\vx$，求解其最速下降法的迭代公式。
+
+\textbf{解：}下降方向\[\vd_k=-g(\vx_k)=-G\vx_k+\vb\]
+
+令二次函数\[g(\vq)=f(\vx_k+\vq\vd_k)=\dfrac{1}{2}(\vx_k+\vq\vd_k)^T G(\vx_k+\vq\vd_k) -\vb^T(\vx_k+\vq\vd_k)\]
+
+其中$\vq$的二次项系数为$\dfrac{1}{2}\vd^T_k G\vd_k$，一次项系数为$\vx_k G\vd_k-\vb^T\vd_k$
+
+则\[\vq_k=\dfrac{\vd_k^T(\vb-G\vx_k^T)}{\vd_k^T G\vd_k}=\dfrac{\vd_k^T\vd_k}{\vd_k^T G\vd_k}=\dfrac{g_k^T g_k}{g_k^T G g_k}\]
+\end{mybox}
+
+\begin{mybox}[red]{二次函数最速下降法的速度}
+    采用最速下降法，收敛速度为二次收敛，满足\[\dfrac{f(\vx_{k+1}-f(\vx^*))}{f(\vx_k)-f(\vx^*)}=\dfrac{||\vx_{k+1}-\vx^*||_G^2}{||\vx_k-\vx^*||_G^2}\leq(\dfrac{\kappa(G)-1}{\kappa(G)+1})^2\]
+
+    同时，更一般地，可以证明最速下降法的前提下，有\[\dfrac{f(\vx_{k+1}-f(\vx^*))}{f(\vx_k)-f(\vx^*)}\leq(\dfrac{\kappa(\nabla^2f(\vx^*))-1}{\kappa(\nabla^2f(\vx^*))+1})^2\]
+
+    \textbf{证明过于繁琐，因此略去，感觉记住就行了。}
+\end{mybox}
+
+\begin{mybox}[blue]{定义：条件数}
+    对于一个矩阵$G$，定义其条件数$\kappa(G)=\dfrac{||\lambda||_{\max}}{||\lambda||_{\min}}$。
+
+    \begin{enumerate}
+        \item  为\textbf{什么要定义它？}
+        
+        注意到它衡量的是，各方向上拉伸倍数的最大最小比值。在求解线性方程组$A\vx=\vb$时，若条件数较大，表示不同方向上的缩放倍数差异显著，因此微小的扰动可能会对解带来较大干扰。
+
+    所以，对于条件数过大的矩阵，一般称其为\textbf{病态的}。病态矩阵在数值计算问题中，应当尽可能避免出现。
+        \item 在这一问题中，收敛的系数即为$\dfrac{\kappa(G)-1}{\kappa(G)+1}$。
+        
+        若$\kappa(G)$过大，会导致这一系数趋近于1，降低收敛速度。
+
+        \textbf{收敛速度很大程度取决于条件数！}
+    \end{enumerate}
+\end{mybox}
+
+\begin{mybox}[red]{最速下降法另一个前提下的收敛速度}
+    当$f$为$m$强凸，$M$光滑时，有\[f(\vx_{k+1})-f(\vx^*)\leq (1-\dfrac{m}{M})(f(\vx_k)-f(\vx^*))\]
+
+    \textbf{证明：}首先对于最速下降，容易知道\[f(\vx_{k+1})-f(\vx_k)\leq -\dfrac{1}{2M}||g(\vx_k)||^2\]
+
+    因此\[f(\vx_{k+1})-f(\vx^*)\leq f(\vx_{k})-f(\vx^*)-\dfrac{1}{2M}||g(\vx_k)||^2\]
+    只需证：\[||g(\vx_k)||^2\geq 2m(f(\vx_k)-f(\vx^*))\]
+    结合$m$强凸：\[f(\vx)\geq f(\vx_k)+g^T(\vx_k)(\vx-\vx_k)+\dfrac{m}{2}||\vx-\vx_k||^2\]
+   
+    右侧视为关于$\vx$的二次函数，求最小值可得 \[f(\vx)\geq f(\vx_k)-\dfrac{||g(\vx_k)||^2}{2m}\]
+
+    再令$\vx=\vx^*$有最后结果\[||g(\vx_k)||^2\geq 2m(f(\vx_k)-f(\vx^*))\]
+\end{mybox}
+
+\subsection{牛顿法}
+\subsubsection{基本牛顿法}
+\begin{mybox}[blue]{牛顿法}
+    \textbf{INTUITION：}用二次函数拟合曲线，对二次函数求最小值。
+    \[f(\vx_k+\vd)\approx f(\vx_k)+\vd^T g(\vx)+\dfrac{1}{2}\vd^T G(\vx_k)\vd\]
+    因此取$\vd=-[G(\vx_k)]^{-1}g(\vx_k)$即得到\textbf{牛顿下降方向。以牛顿下降方向为迭代方向的迭代算法叫牛顿法，其中取步长为1的叫基本牛顿法，用线搜索方法确定步长的叫做阻尼牛顿方法。}
+
+    \textbf{但我们要检查是否真的下降： }注意到当$G$正定时
+    \[g_k^T \vd_k=-g_k^T G_k g_k<0\]
+    成立，即必定下降。而当$G$不正定时，我们无法确保其下降。\textbf{这正是牛顿法的缺陷之一。}
+
+\end{mybox}
+
+\begin{mybox}[red]{基本牛顿法的收敛性与收敛速度}
+    设$f$连续二阶可微，且Hesse阵满足L-Lipschitz条件，且$G(\vx^*)$正定。当$\vx_0$足够接近$\vx^*$时，\textbf{该迭代过程二次收敛。}
+\newline
+
+    \textbf{一元的证明探索：}递推公式为$x_{k+1}=x_{k}-\dfrac{f'(x_k)}{f''(x_k)}=\dfrac{f''(x_k)x_k-f'(x_k)}{f''(x_k)}$
+
+    \textbf{我们希望这个麻烦的分子能够减掉一部分，}为了让二阶导和一阶导扯上关系，我们考虑使用中值定理，让$f'(x_k), f''(x_k)$同时出现。注意到：
+    \[f'(x_k)-f'(x^*)=(x_k-x^*)f''(\xi)=(x_k-x^*)f''(x_k)+(x_k-x^*)(f''(\xi)-f''(x_k))\]
+
+    即：\[f'(x_k)=(x_k-x^*)f''(x_k)+(x_k-x^*)(f''(\xi)-f''(x_k))\]
+    \[x_{k+1}=\dfrac{f''(x_k)x_k-f'(x_k)}{f''(x_k)}=\dfrac{f''(x_k)x^*+(x^*-x_k)(f''(\xi)-f''(x_k))}{f''(x_k)}\]
+
+    这时，我们惊喜的发现，分子能除下来一个$x^*$了！于是移项后取模有
+    \[|x_{k+1}-x^*|=|x_k-x^*|\dfrac{|f''(x_k)-f''(\xi)|}{|f''(x_k)|}\leq L\dfrac{|x_k-x^*|^2}{|f''(x_k)|}\]
+
+    \textbf{那么现在对于$f''(x_k)$的期待便是，大于一个正数。}
+    
+    注意到二阶导连续，且$f''(x^*)>0$，因此当我们让初值充分接近$x^*$的时候，由连续函数的保号性，可以保证二阶导恒大于某正数。
+    
+    因此：
+    $\exists\epsilon_0, \:\delta, |f''(x)|>\epsilon_0$对$\forall x\in(x^*-\delta,x^*+\delta)$成立，不妨令$\delta<\dfrac{\epsilon_0^2}{L}$。
+
+    则取初值$x_0\in(x^*-\delta,x^*+\delta)$的时候，整个点列必定一直在$(x^*-\delta,x^*+\delta)$内，那么恒有
+        \[|x_{k+1}-x^*| \leq L\dfrac{|x_k-x^*|^2}{\epsilon_0}\]
+
+\end{mybox}
+\begin{mybox}[red]{回到原题}
+    我们将一元情形稍加改写即可：
+
+    递推公式为$\vx_{k+1}=\vx_{k}-G^{-1}(\vx_k)g(\vx_k)$
+
+    注意到：
+    \[g(\vx_k)-g(\vx^*)=G(\bm{\xi})(\vx_k-\vx^*)=G(\vx_k)(\vx_k-\vx^*)+(G(\bm{\xi})-G(\vx_k))(\vx_k-\vx^*)\]
+
+    即：\[g(\vx_k)=G(\vx_k)(\vx_k-\vx^*)+(G(\bm{\xi})-G(\vx_k))(\vx_k-\vx^*)\]
+    \[\vx_{k+1}=\vx^*+G^{-1}(\vx_k)(G(\bm{\xi})-G(\vx_k))(\vx_k-\vx^*)\]
+
+    移项后取模有
+    \[||\vx_{k+1}-x^*||\leq L||\vx_k-\vx^*||^2||G^{-1}(\vx_k)||\]
+
+   
+    
+    注意到二阶导连续，且$G(\vx^*)>0$，因此：
+    $\exists\epsilon_0, \:\delta, ||G(\vx)||>\epsilon_0$对$\forall \vx\in B(x^*,\delta)$成立
+    
+    不妨令$\delta<\dfrac{\epsilon_0^2}{L}$。则取初值$\vx_0\in B(x^*,\delta)$的时候，整个点列必定一直在$B(\vx^*,\delta)$内，则恒有
+        \[|\vx_{k+1}-\vx^*|\leq \dfrac{L}{\epsilon_0}|\vx_k-\vx^*|^2\]
+\end{mybox}
+
+\subsubsection{两大方法的对比}
+\begin{mybox}[orange]{最速下降法和牛顿法的对比总结}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.5} % 增加行高
+        \begin{tabular}{|c|p{0.35\textwidth}|p{0.35\textwidth}|}
+            \hline
+            \textbf{方法} & \textbf{最速下降法} & \textbf{牛顿法} \\
+            \hline
+            计算量 & 
+            较小（仅需计算一阶梯度）& 
+            较大（还需计算二阶Hesse阵并对其求逆，复杂度为$O(n^3)$） \\
+            \hline
+            收敛性 & 
+            全局收敛，对初值更敏感 & 
+            依赖初值点的选取，初值要离最优点足够近才能收敛 \\
+            \hline
+            收敛速度 & 
+            线性收敛 & 
+            二阶收敛 \\
+            \hline
+            稳定性 &
+            较为稳定 &
+            要求Hesse阵正定，不太稳定 \\
+            \hline
+            适用场景&
+            深度学习等较复杂问题 &
+            中小型优化问题 \\
+            \hline
+        \end{tabular}
+    \end{center}
+
+    因此，接下来我们希望能“取长补短”，改善牛顿法的一些缺陷，由此我们便引入了混合方法，LM方法，拟牛顿方法等手段。
+\end{mybox}
+
+\subsubsection{阻尼牛顿方法}
+\begin{mybox}[red]{阻尼牛顿法的全局收敛性：解决了对初值敏感的问题}
+
+    设$f(x)$二阶连续可微，且$\forall\vx_0$，$f(\vx)$在水平集$L(\vx_0)$上有界，\textbf{且强凸}。
+    则在精确线搜索/Goldstein准则/Wolfe准则的前提下，阻尼收敛法具有全局收敛性，且收敛到唯一极小点。
+
+    \textbf{证明： 前面我们已经证明过这三种线搜索方法的全局收敛性，因此，我们只需要验证其前提条件即可。}
+
+    \begin{itemize}
+        \item \textbf{条件1: }$\forall\vx_0$，$f(\vx)$在水平集$L(\vx_0)$上有界，满足。
+        \item \textbf{条件2: }$g(\vx)$一致连续。
+        
+        \textbf{证明： }我们只需要证明Hesse阵有界，由连续性，我们只需要证明其定义域是有界闭集。
+
+        首先由于强凸，可设Hesse阵$G(\vx)\geq L$恒成立。
+
+        \textbf{（1）闭集： }设存在$\{\vx_k\}\subset L(\vx_0)$且$\vx_k\to\vx^*$，由连续性可知$f(\vx^*)=\displaystyle\lim_{k\to\infty}f(\vx_k)\leq f(\vx_0)$
+        
+        即$\vx^*\in L(\vx_0)$，闭集得证。
+
+        \textbf{（2）有界：}注意到$\forall\vx\in L(\vx_0)$，由强凸性有：
+        \[0\geq f(\vx)-f(\vx_0)\geq (\vx-\vx_0)^T g(\vx_0)+\dfrac{L}{2}||\vx-\vx_0||^2\geq -||\vx-\vx_0||||g(\vx_0)||+\dfrac{L}{2}||\vx-\vx_0||^2\]
+        即有
+        \[||\vx-\vx_0||\leq\dfrac{2||g(\vx_0)||}{L}\]
+
+
+        因此$L(\vx_0)$是紧的，由二阶矩阵的连续性，$\exists\gamma>||G(\vx)||$恒成立。
+
+        \item \textbf{条件3: }迭代方向与负梯度方向夹角一致小于$90$度。
+        
+        \textbf{证明：}\[\cos(\vd_k, -g(\vx_k))\geq\cos(\vd_k, G(\vx_k)\vd_k)=\dfrac{||\vd_k^T G(\vx_k)\vd_k||}{||\vd_k||||G(\vx_k)\vd_k||}\geq\dfrac{L||\vd_k||^2}{||\vd_k||||G(\vx_k)\vd_k||}\]
+
+        而由上述所证，$||G(\vx)||\leq \gamma$，因此：
+        \[\cos(\vd_k, -g(\vx_k))\geq\dfrac{L||\vd_k||^2}{||\vd_k||||G(\vx_k)||||\vd_k||}\geq\dfrac{L}{\gamma}\]
+    \end{itemize}
+因此，线搜索方法全局收敛的条件满足，我们可以得到，迭代点列的梯度序列趋于$g(\vx^*)=\bm{0}$。
+
+结合$f(\vx)$为严格凸函数，因此$\vx_n\to\vx^*$。
+\end{mybox}
+
+\subsubsection{LM方法}
+\begin{mybox}[yellow]{LM方法：解决了Hesse阵可能不正定的问题}
+    如果Hesse阵不正定，就给它加上一个单位阵的正数倍$\mu_k I$使得$\mu_k I+G_k$正定。
+    
+    如何确定我需要多大的$\mu_k$？很简单，看函数值有没有下降即可，如果没有，就将$\mu_k$翻倍再试。
+\end{mybox}
+
+\subsubsection{混合方法}
+\begin{mybox}[yellow]{混合方法：直接地取长补短，互相配合}
+\begin{enumerate}
+    \item 给定初值$\vx_0, \: k:=0$；
+    \item 检查是否满足终止条件，如果满足则break；
+    \item 计算Hesse阵$G(\vx_k)$，如果Hesse阵正定则取方向$\vd_k=-G^{-1}(\vx_k)g(\vx_k)$后转5；
+    \item 否则，取方向$\vd_k=-g(\vx_k)$；
+    \item 线搜索方法求步长$\alpha_k$后，计算$\vx_{k+1}=\vx_k+\alpha_k\vd_k,\: k+=1$。
+\end{enumerate}
+\end{mybox}
+
+\subsection{拟牛顿方法}
+\begin{mybox}[blue]{拟牛顿方法：解决了二阶条件运用复杂、以及局部收敛的问题}
+    {\color{red}\textbf{INTUITION：}我们要的东西是$\vd_k=-G^{-1}(\vx_k)g(\vx_k)$，既然求二阶导再求逆比较麻烦，那么我们便试图用一阶导数对其进行模拟。}
+
+    由中值定理，\[g(\vx_{k})-g(\vx_{k-1})=G(\xi)(\vx_{k}-\vx_{k-1})\]
+
+    当迭代进行到后面，迭代点列更新将会变小，则$\xi\in(\vx_{k-1}, \vx_{k})\approx\vx_{k}$
+
+    {\color{red}\textbf{后面都记$\vs_k=\vx_k-\vx_{k-1}, \vy_k=g(\vx_k)-g(\vx_{k-1})$}}
+
+    也就是说，我们在计算$G^{-1}(\vx_k)$（后面均记为$H_k$）时，可以用方程$G\vy_k=\vs_k$的解来代替。
+
+    当然，这个方程的解有很多，我们可以自由地加上一些限制。
+    
+    一般的，我们采取在$H_k$的基础上加上$\Delta H_k$的方式得到$H_{k+1}$。而下面不同的方法，不同之处便在于这个加上的$\Delta H_k$种类不同。
+\end{mybox}
+
+\begin{mybox}[red]{对称秩1方法}
+    此方法规定$\Delta H_k=\beta\vu\vu^T$。下面对参数$\vu$进行求解：
+
+    代入$\vs_{k+1}=H_{k+1}\vy_{k+1}$有\[\vs_{k+1} = H_k\vy_{k+1}+\beta\vu\vu^T\vy_{k+1}\]
+
+    对于方程2，注意到$\vu^T\vy_{k+1}\in R$，则$\vu$与$\vs_{k+1} - H_k\vy_{k+1}$共线，设$\vu=k(\vs_{k+1} - H_k\vy_{k+1})$
+
+    将其带入方程2有：\[\vs_{k+1} - H_k\vy_{k+1}=\beta. k^2(\vs_{k+1} - H_k\vy_{k+1})(\vs_{k+1} - H_k\vy_{k+1})^T \vy_{k+1}\]
+
+    \textbf{由此可得系数相同}\[\beta k^2 (\vs_{k+1} - H_k\vy_{k+1})^T\vy_{k+1}=1\]
+
+    则\[\Delta H_k = \beta\vu\vu^T =k^2(\vs_{k+1} - H_k\vy_{k+1})(\vs_{k+1} - H_k\vy_{k+1}^T)=\dfrac{(\vs_{k+1} - H_k\vy_{k+1})(\vs_{k+1} - H_k\vy_{k+1})^T}{(\vs_{k+1} - H_k\vy_{k+1})^T\vy_{k+1}}\]
+
+    有了$H_{k+1}$后，取$-H_{k+1}g(\vx_{k+1})$作为方向，线搜索求解步长即可。
+    \newline
+
+    {\color{red}\textbf{注意： 为什么要带一个$\beta$，而不把它直接塞到$\vu$里面去呢？因为我们无法保证$\Delta$可以是正定的。这也揭示了该方法的局限性：无法保证$H_k$正定，只解决了计算复杂的问题。}}
+\end{mybox}
+
+\begin{mybox}[red]{改良方法：DFP方法（对称秩2方法）}
+    此方法规定$\Delta H_k =\beta\vu\vu^T+\gamma\vv\vv^T$。下面对其进行求解：
+
+    代入$\vs_{k+1}=H_{k+1}\vy_{k+1}$有\[\vs_{k+1}=H_k\vy_{k+1}+\beta\vu\vu^T \vy_{k+1}+\gamma\vv\vv^T\vy_{k+1}\]
+
+   \[\vs_{k+1}-H_k\vy_{k+1}=\beta(\vu^T \vy_{k+1})\vu+\gamma(\vv^T\vy_{k+1})\vv\]
+
+   这里当然也有很多种方式，使得等式成立，方便起见，此方法取：
+   \[\vs_{k+1}=\beta(\vu^T \vy_{k+1})\vu\]
+
+   设$\vu = \lambda \vs_{k+1}$代入上式有
+    \[\vs_{k+1}=\beta\lambda^2(\vs_{k+1}^T\vy_{k+1})\vs_{k+1}\]
+
+    对比系数有\[\beta\lambda^2(\vs_{k+1}^T\vy_{k+1})=1\]
+    增量\[\beta\vu\vu^T=\beta\lambda^2\vs_{k+1}^T\vs_{k+1}=\dfrac{\vs_{k+1}^T\vs_{k+1}}{\vs_{k+1}\vy_{k+1}}\]
+
+    同理，对于方程\[-H_k\vy_{k+1}=\gamma(\vv^T\vy_{k+1})\vv\]可以解得增量$\gamma\vv\vv^T=-\dfrac{H_{k}\vy_{k+1} \vy_{k+1}^T H_{k}}{\vy_k^T H_k\vy_k}$
+
+    综上：对于DFP方法，拟牛顿矩阵满足递推公式：\[ H_{k+1}=H_k+\dfrac{\vs_{k+1}^T\vs_{k+1}}{\vs_{k+1}^T\vy_{k+1}}-\dfrac{H_{k}\vy_{k+1} \vy_{k+1}^T H_{k}}{\vy_k^T H_k\vy_k}\]
+\end{mybox}
+
+
+\begin{mybox}[red]{改良方法：BFGS方法（对称秩2方法）}
+    BFGS方法也是对称秩2方法，不过其考虑的是矩阵$B_k$（即Hesse阵）的近似阵。
+
+    同样的方法可以解得\[B_{k+1}=B_k+\dfrac{\vy_{k+1}^T\vy_{k+1}}{\vy_{k+1}^T\vs_{k+1}}-\dfrac{B_{k}\vs_{k+1} \vs_{k+1}^T B_{k}}{\vs_k^T B_k\vs_k}\]
+
+
+\end{mybox}
+
+
+\begin{mybox}[yellow]{综合方法：Broyden族方法}
+    Broyden族方法是一类拟牛顿法的统一框架，通过一个参数 \(\phi \in \mathbb{R}\) 连接不同的拟牛顿更新公式，旨在近似目标函数的Hessian矩阵或其逆矩阵。
+
+\textbf{Broyden族统一形式为：}
+\[
+H_{k+1}(\phi) = (1-\phi) H_{k+1}^{\text{DFP}} + \phi H_{k+1}^{\text{BFGS}}, \quad \phi \in \mathbb{R}
+\]
+
+\end{mybox}
+
+\subsection{共轭梯度方法}
+\begin{mybox}[blue]{共轭梯度方法}
+    \textbf{共轭梯度法是解决大规模线性方程组和最优化问题的重要方法。其核心思想是“梯度下降法”变成“每一步都沿着互不干扰的方向前进”，从而在 n 步内精确走到最优点。}
+
+    \textbf{什么叫“互不干扰”？ }
+    考虑二次函数$f(\vx)=\vx^T G\vx$，最速下降法第$k$步精确线搜索求步长，有条件：\[\vd_k^T g(\vx_{k+1})=\vd_k^T g(\vx_k+\alpha_k\vd_k)=0\]
+
+    那么第$k+1$步，我们找到了一个新的方向$\vd_{k+1}$，然后计算$\vx_{k+2}=\vx_{k+1}+\alpha_{k+1}\vd_{k+1}$
+
+    我们希望这个新的迭代点依旧满足第$k$步的最优条件，即$\vd_k^T g(\vx_{k+2})=0$
+
+    我们知道\[g(\vx)=G\vx-\vb\]
+
+    那么将两个最优条件相减即可得到\textbf{共轭条件}\[\vd_k^T G \vd_{k+1}=0\]
+\textbf{一般地，我们称两个方向$\vd_i$和$\vd_j$是$G$-共轭的，如果：
+\[\vd_i^T G \vd_j = 0 \quad (i \neq j)\]}
+\end{mybox}
+\begin{mybox}[yellow]{共轭方向的具体计算方法}
+    根据最上面介绍的核心思想，共轭方向只是把梯度方向变得“互不干扰”，我们其实可以照搬Gram-Schimidt正交化方法的整个过程。
+
+    即：将$-g(\vx_0),\cdots, -g(\vx_{n-1})$在G-范数的意义下正交化，得到结果：
+\begin{equation*}
+    \begin{cases}
+    \vd_0=-\vg_0 \\
+    \vd_1=-\vg_1+\dfrac{<\vd_0,\vg_1>_G}{<\vd_0,\vd_0>_G}\vd_0  \\
+    \cdots \\
+    \vd_n=-\vg_n+\displaystyle\sum_{i=0}^{n-1}\dfrac{<\vd_i,\vg_n>_G}{<\vd_i,\vd_i>_G}\vd_i
+    \end{cases}
+\end{equation*}
+
+{\color{red}\textbf{巧合的是，我们可以证明：如此进行正交化之后，我们有（1）$<g_i,g_j>=0(i\neq j)$，（2）$<d_i,g_j>_G=0(i<j-1)$，从而简化式子。}}
+
+我们先归纳证明（1）：奠基：$<\vg_0, \vg_1>=-<\vd_0, \vg_1>=0$
+
+若结论对$k$成立，则$k+1$时，对任意$i<k$：\begin{align*}
+    <\vg_{k+1},\vg_i>&=<\vg_{k}+\alpha_k A\vd_k,\vg_i>\\
+&=<\vg_{k},\vg_i>+ \alpha_k<A\vd_k,\vg_i>\\
+&=0+\alpha<\vd_k, \vg_i>_G  \\
+&=\alpha<\vd_k, \sum\lambda_i\vd_i>_G\\
+&=0
+\end{align*}
+
+而对$i=k$：由线搜索的最优性：$<\vd_k, \vg_{k+1}>=0$，而$\vd_k$可表示成$\vg_1\cdots\vg_k$的线性组合，综合可知$<\vg_k,\vg_{k+1}>=0$。\textbf{综上我们证明了，梯度两两正交。}
+
+对于（2），这是由于$0=<\vg_{i+1},\vg_j>=<\vg_{i},\vg_j>+\alpha_{i}<\vg_{i},\vg_{j}>_G=\alpha_{i}<\vg_{i},\vg_{j}>_G$，得证。
+
+由此迭代公式变为\begin{equation*}
+    \begin{cases}
+    \vd_0=-\vg_0 \\
+    \vd_1=-\vg_1+\dfrac{<\vd_0,\vg_1>_G}{<\vd_0,\vd_0>_G}\vd_0  \\
+    \cdots \\
+    \vd_n=-\vg_n+\dfrac{<\vd_{n-1},\vg_n>_G}{<\vd_{n-1},\vd_{n-1}>_G}\vd_{n-1}
+    \end{cases}
+\end{equation*}即：每一步的迭代方向都只和上一步的方向相关！
+\newline
+
+当然，我们可以把式子改写一下：
+\[    \vd_n=-\vg_n+\dfrac{\vg_n^TG\vd_{n-1}}{\vd_{n-1}^T G\vd_{n-1}}\vd_{n-1}=-\vg_n+\dfrac{\vg_n^T\vg_n}{-\vd_{n-1}^T \vg_{n-1}}\vd_{n-1}=-\vg_n+\dfrac{\vg_n^T\vg_n}{\vg_{n-1}^T \vg_{n-1}}\vd_{n-1}\]
+\end{mybox}
+
+\begin{mybox}[red]{推论：$n$次以内必定收敛}
+    该方法对于二次函数有$n$次终止性，这从直觉上很好理解。
+
+    \textbf{证明： }首先易知$\vd_0,\cdots,\vd_{n-1}$是一组线性无关的$G$-正交基。设\[\vx_n=\vx_0+\sum_{i=0}^{n-1}\alpha_i \vd_i\]
+
+    则$\vd_i^T g(\vx_n)=\vd_i^T\vg_0+\alpha_i\vd_i^T G \vd_i=\vd_i^T(\vg_0-\vg_i)=\vd_i^T(\displaystyle\sum_{j=0}^{i-1}\vd_j)=0(\forall i\in\{1,2\cdots,n\})$
+    
+    （$\alpha_k$的表达式可以显式求出，然后代入）即$\vg(\vx_n)=0, \: \vx_n=\vx^*$。
+\end{mybox}
+
+
+\begin{mybox}[red]{共轭梯度法的总结}
+在共轭梯度方法中，以下三个关系式成立：
+\begin{enumerate}
+    \item 共轭方向$\vd_i^T G\vd_j=0$
+    \item 正交梯度$\vg_i^T\vg_j=0$
+    \item 下降性$\vg_k^T\vd=-||\vg_k||^2<0$
+\end{enumerate}
+\end{mybox}
+
+\subsubsection{非线性函数的优化}
+\textbf{以上介绍了二次函数的优化逻辑，但是对于非二次函数，我们可以将此方法加以推广进行优化：}
+
+\textbf{选取迭代方向的方式和上面一致：设$\vd_k$只和$\vd_{k-1},g(\vx_{k-1})$相关，即}\[\vd_k=-g(\vx_{k-1})+\beta_{k-1}\vd_{k-1}\]
+\begin{mybox}[red]{FR方法}
+    此处我们选取\[\beta_k^{FR}=\dfrac{g(\vx_k)^Tg(\vx_k)}{g(\vx_{k-1})^Tg(\vx_{k-1})}\]
+\end{mybox}
+
+\begin{mybox}[red]{PRP方法}
+    此处我们选取\[\beta_k^{PRP}=\dfrac{g(\vx_k)^T(g(\vx_k)-g(\vx_{k-1}))}{g(\vx_{k-1})^Tg(\vx_{k-1})}\]
+
+    \textbf{注： 这个方法有时候可以自动调整为负梯度方法。}
+\end{mybox}
+
+\begin{mybox}[yellow]{FR方法的合理性（下降且收敛）}
+\textbf{当我们选取强Wolfe线搜索准则，且选定条件2的$\rho\in(0,1/2)$时，FR方法必定下降。}
+
+\textbf{证明：}注意到
+
+\[\vd_{k+1}^Tg(\vx_{k+1})=-||g(\vx_{k+1})||^2+\dfrac{||g(\vx_{k+1})||^2}{||g(\vx_{k})||^2}\vd_k^Tg(\vx_{k+1})\]
+
+\[\dfrac{\vd_{k+1}^Tg(\vx_{k+1})}{||g(\vx_{k+1})||^2}=-1+\dfrac{\vd_kg(\vx_{k+1})}{||g(\vx_k)||^2}\]
+
+代入条件2，并且设数列$a_n=\dfrac{\vd_n^Tg(\vx_n)}{||g(\vx_n)||^2}$，则有$a_1=-1$，且\[\rho a_n-1\leq a_{n+1}\leq -\rho a_n-1\]
+
+由数学归纳法归纳可得\[a_n\in(\dfrac{1}{\rho-1},\dfrac{2\rho-1}{1-\rho})\]
+
+因此$a_n<0$，即$\vd_k$是下降的方向。
+
+\end{mybox}
+
+\section{约束优化问题}
+\subsection{约束优化的一般形式和定义}
+\begin{mybox}[blue]{最优化问题、凸优化问题的形式}
+    \textbf{最优化问题：}
+    \begin{align*}
+        &\min f(\vx)\\
+        &s.t. \quad c_i(\vx)=0, i\in \mathcal{E}(Equation)\\
+        &s.t. \quad c_i(\vx)\geq 0, i\in \mathcal{I}(Inequation)\\
+    \end{align*}
+    \textbf{其中，$f$为目标函数，$c_i$为约束函数，它们都是光滑的。满足约束条件的点集称为可行域。}
+
+    \textbf{对于一个确定的点$\vx$，}相应的有一个起作用约束集\[A(\vx)=\mathcal{E}\cup\{i\in \mathcal{I}|c_i(\vx)=0 \}\]
+
+    \textbf{凸优化问题：}要求$c_i(\vx)(i\in \mathcal{E})$为线性函数，$f$为凸函数，$c_i(\vx)(i\in \mathcal{I})$为凹函数。
+
+    \textbf{为什么要这个要求？这其实是因为，凸优化的意思是，希望目标函数和可行域都是凸的。}
+    
+    对于可行域，首先对于等式约束$c_i(\vx)(i\in \mathcal{E})$，凸集性质要求这类函数任意零点的线性组合，必须还得是零点，这只有线性函数才能做到。
+
+    $c_i(\vx)(i\in \mathcal{I})$也是同理，若不等式约束都是凹函数，那么$\forall x,y\in$可行域，$c_i(\lambda x+(1-\lambda)y)\geq\lambda c_i(\vx)+(1-\lambda)c_i(\vy)\geq0$，保证了可行域的凸性。
+
+    \textbf{前面已经说明，凸优化是最理想的优化，因为此时的局部最优解一定是全局最优的。}
+\end{mybox}
+\subsection{约束优化的最优性条件}
+\begin{mybox}[blue]{可行化方向：真正可以走的方向}
+    对于一个可行点$\vx$，相应地定义方向集合\[F(\vx)=\{\vd |\exists t\in R, \forall s\in(0,t), \vx+s\vd\in S\}\]
+这个集合的意思是，如果方向$\vd$满足，你沿着这个方向走足够小的一小步依旧在可行域内，那么这个方向就是可行的。
+\end{mybox}
+
+\begin{mybox}[blue]{线性可行化方向：由泰勒展开得到的，容易计算的方向}
+    对于一个可行点$\vx$，如果我们希望$\vd$是可行方向，那么应该有：
+    \[c_i(\vx+t\vd)=0,c_i(\vx)=0, i\in\mathcal{E}, \quad c_i(\vx+t\vd)\approx c_i(\vx)+t\vd^T \nabla c_i(\vx)\]
+    \[c_i(\vx+t\vd)\geq0, c_i(\vx)=0, i\in A(\vx)\cap\mathcal{I}, \quad c_i(\vx+t\vd)\approx c_i(\vx)+t\vd^T \nabla c_i(\vx)\]
+
+    综合可得线性可行化方向的要求：\[\mathcal{F}(\vx)=\{\vd|\vd^T \nabla c_i(\vx)=0, i\in\mathcal{E}\quad \vd^T \nabla c_i(\vx)\geq0, i\in A(\vx)\cap\mathcal{I}\}\]
+    \textbf{引入这个方向的意义：更方便进行计算与判断}
+\end{mybox}
+
+\begin{mybox}[red]{两者关系}
+    一方面，$F(\vx)\subset \mathcal{F}(\vx)$：由中值定理易得。
+
+    另一方面，$\mathcal{F}(\vx)$不一定都是可行的，简单例子：约束为$x^2-y\geq 0, y\geq 0$，在$(0,0)$处唯一可行方向是$(1,0)$，但$\mathcal{F}(x)=\{(-1,0), (1,0)\}$
+
+    由于线性可行化易验证，在解决约束最优化问题时，我们通常默认约束最优条件：$F(\vx)=\mathcal{F}(\vx)$成立（这一条件不易检验，也有较低概率不成立，当然我们也有一些充分条件）。
+    \begin{mybox}[brown]{约束优化条件的充分条件}
+    $\{c_i(\vx), i\in A(\vx)\}$线性无关。\textbf{这个条件叫做LICQ条件。}证明暂时不做要求。
+\end{mybox}
+\end{mybox}
+
+\begin{mybox}[red]{约束优化问题——最优解的一阶必要条件}
+    设$\vx^*$是一个局部最优点，那么最优要求：可行方向域里的每一个方向都不能是下降方向。
+    
+    即：下降方向设$G(\vx)=\{\vd|\vd^T g(\vx)<0 \}$，则：
+    \[\mathcal{F}(\vx)\cap G(\vx) = \emptyset\]
+
+    \textbf{这只是一个几何直观上的要求，但同样不方便执行。注意到$\mathcal{F}(\vx), G(\vx)$里面的等式、不等式约束都是统一的线性形式，因此接下来要引入的是分离引理：}
+\end{mybox}
+
+\begin{mybox}[red]{分离（Farkas）引理：对上述一阶必要条件进行等价变形}
+    对于$n$个$m$维向量$\vt_1,\cdots,\vt_n$，它们张成有限的超平面（“有限”，类似于线段）\[V=\{\displaystyle\sum_{i=1}^{n}\lambda_i\vt_i|\lambda_1,\cdots\lambda_n\geq0\}\]
+
+    只要$m$维向量$\vg\notin V$，则存在一个超平面将$\vg$和$V$分离。
+    
+    也就是让它们位于异侧，考虑平面法向量$\vd$，则更简便地，可以写成\[\exists \vd, \vg^T \vd<0, \: \vt_i^T\vd \geq0(1\leq i\leq n)\]
+
+\end{mybox}
+
+\begin{mybox}[red]{最优解一阶必要条件的等价转换思路}
+    回到一阶必要条件，那里的\[\mathcal{F}(\vx)=\{\vd|\vd^T \nabla c_i(\vx)=0, i\in\mathcal{E}\quad \vd^T \nabla c_i(\vx)\geq0, i\in A(\vx)\cap\mathcal{I}\}\]
+可以改写成：\[\mathcal{F}(\vx)=\{\vd|\vd^T \nabla c_i(\vx)\geq0, i\in\mathcal{E}\quad \vd^T (-\nabla c_i(\vx))\geq0, i\in\mathcal{E} \quad \vd^T \nabla c_i(\vx)\geq0, i\in A(\vx)\cap\mathcal{I}\}\]
+这里的$\nabla c_i(\vx), -\nabla c_i(\vx) (i\in\mathcal{E}), c_i(\vx)(i\in A(\vx)\cap\mathcal{I})$正是分离引理里的$\vt_i$，而$G(\vx)$当中的$g(\vx)$即为分离引理里的$\vg$。如果我希望    \[\mathcal{F}(\vx)\cap G(\vx) = \emptyset\]
+
+那么我必须破坏分离引理的前提条件“只要$\vg\notin V$”，也就是要求$\vg\in V$。
+
+\end{mybox}
+
+改写一下便得到了一阶必要条件的Lagrange乘子法表述：
+\begin{mybox}[red]{一阶必要条件}
+拉格朗日函数 
+    \[
+    \mathcal{L}(\vx, \boldsymbol{\lambda}, \boldsymbol{\nu}) = f(\vx) - \sum_{i\in\mathcal{I}} \lambda_i c_i(\vx) - \sum_{j\in\mathcal{E}} \nu_j c_j(\vx),
+    \]
+
+设 $\vx^*$ 是上述问题的一个局部极小点。假设在 $\vx^*$ 处，某个恰当的\textbf{约束规范条件}（例如：线性无关约束规范——LICQ）成立。则存在乘子满足：
+\begin{align}
+    &\text{(平稳性)} \quad 
+    \nabla_{\vx} \mathcal{L}(\vx^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*) =  g(\v\vx) - \sum_{i\in\mathcal{I}} \lambda_i \nabla c_i(\vx) - \sum_{j\in\mathcal{E}} \nu_j \nabla c_j(\vx) \\
+    &\text{(原始可行性)} \quad 
+    c_i(\vx^*) \geq 0, \quad i \in \mathcal{I}, \: \qquad c_c(\vx^*) = 0, \quad i\in\mathcal{E}  \\
+    &\text{(对偶可行性 / 非负性)} \quad 
+    \lambda_i^* \geq 0, \quad i \in\mathcal{I} \\
+    &\text{(互补松弛性)} \quad 
+    \lambda_i^* c_i(\vx^*) = 0, \quad i \in\mathcal{I}
+\end{align}
+
+这些条件统称为 \textbf{KKT 条件}。满足这些条件的点 $(\vx^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*)$ 称为一个\textbf{KKT 点}。
+
+\end{mybox}
+
+\subsection{对偶问题}
+\begin{mybox}[brown]{INTRO}
+考虑一个经济学问题：工厂的生产成本函数为 \( f(\vx) \)，其中 \(\vx\) 是生产决策变量（如原料配比、机器工时等）。工厂生产 \( n \) 种商品，第 \( i \) 种商品的生产数量为 \( g_i(\vx) \)，显然需要满足非负约束 \( g_i(\vx) \geq 0 \)（即生产数量不能为负）。
+
+现在，外部市场为每种商品 \( i \) 给出了一个单价 \(\lambda_i \geq 0\)。工厂的目标是最小化其\textbf{净成本}：
+\[
+L(\vx, \boldsymbol{\lambda}) = f(\vx) - \sum_{i=1}^n \lambda_i g_i(\vx)
+\]
+
+也就是说，对于\textbf{给定的市场价格体系 \(\boldsymbol{\lambda}\)}，工厂的最优反应是：
+\[
+d(\boldsymbol{\lambda}) = \min_{\vx} L(\vx, \boldsymbol{\lambda})
+\]
+\textbf{这就是拉格朗日对偶函数}，表示在市场报价 \(\boldsymbol{\lambda}\) 下，工厂通过最优调整生产（甚至允许“负生产”）所能达到的最低净成本。
+
+
+
+\textbf{1. 原始问题}：
+工厂其实有自己的\textbf{生产原则}：产量不能为负。因此，其真实的优化问题是：
+\[
+p^* = \min_{\vx} f(\vx) \quad \text{s.t.} \quad g_i(\vx) \geq 0, \quad i = 1,\dots,n
+\]
+即\textbf{在遵守非负产量约束下的最小化生产成本}。
+
+\textbf{2. 对偶问题}：
+现在考虑一个\textbf{“外部投资者”}的角色。他想说服工厂：“别自己生产了，把你的生产权卖给我，我按价格 \(\lambda_i\) 补偿你。”
+\begin{itemize}
+    \item 投资者面临的问题是：如何设定收购价 \(\lambda_i \geq 0\)，使得他的总补偿支出尽可能低，但同时又能让工厂愿意转让生产权？
+    \item 显然，对于任何报价 \(\boldsymbol{\lambda}\)，如果工厂自己按 \(\min_{\vx} L(\vx, \boldsymbol{\lambda})\) 算出来的净成本 \(d(\boldsymbol{\lambda})\) \textbf{比他自己生产的最低成本 \(p^*\) 还要低}（即 \(d(\boldsymbol{\lambda}) < p^*\)），那么工厂就会选择自己干。
+    \item 因此，为了达成交易，投资者必须确保 \(d(\boldsymbol{\lambda}) \geq p^*\)。所以，投资者希望尽可能抬高 \(d(\boldsymbol{\lambda})\)，目标即：\textbf{寻找一组价格 \(\boldsymbol{\lambda} \geq 0\)，使得 \(d(\boldsymbol{\lambda})\) 尽可能大，以无限逼近 \(p^*\)}。这样，他的总补偿支出 \(\sum_i \lambda_i g_i(\vx)\) 才能接近工厂的真实生产成本，交易才可能达成。
+\end{itemize}
+
+于是，\textbf{投资者的优化问题}（即对偶问题）就是：
+\[
+d^* = \max_{\boldsymbol{\lambda} \geq 0} \; d(\boldsymbol{\lambda}) = \max_{\boldsymbol{\lambda} \geq 0} \; \min_{\vx} \left[ f(\vx) - \sum_{i=1}^n \lambda_i g_i(\vx) \right]
+\]
+这正是标准的 \textbf{拉格朗日对偶问题}。这个经济学场景\textbf{完美诠释了拉格朗日对偶的“先 min 后 max”}：
+
+
+这就是对偶理论深刻的经济学直觉：\textbf{优化问题中的约束，在它的对偶问题中变成了可以交易的商品，而对偶变量就是这些约束资源的市场均衡价格。}
+
+\end{mybox}
+
+\begin{mybox}[blue]{对偶问题}
+    \[\min f(\vx)\quad s.t. \quad c_i(\vx)\geq0(i\in\mathcal{I})\]
+
+    记\[q(\boldsymbol{\lambda})=\inf_{\vx}L(\vx, \boldsymbol{\lambda})\]
+
+    则对偶问题为\[\max q(\boldsymbol{\lambda}) \quad s.t.\quad \boldsymbol{\lambda}\geq \boldsymbol{0}\]
+\end{mybox}
+\subsection{罚函数方法}
+\subsubsection{二次罚函数（外点罚）}
+\begin{mybox}[blue]{外点罚方法}
+    对于仅有等式约束的问题：$\min f(\vx), s.t. c_i(\vx)=0$，可以设新目标函数$P(\vx) = f(\vx)+\dfrac{\sigma}{2}\sum_{i} c_i^2(\vx)$，并对其进行无约束优化，用得到的结果近似原优化结果。容易看出，这里的因子$\sigma$代表了一种“惩罚力度”。
+
+    而若有不等式约束$c_i(\vx)\geq 0$，惩罚项可以设为$\dfrac{\sigma}{2}[\min\{c_i(\vx), 0\}]^2$
+
+    \textbf{基本操作思路：}先得到新的目标函数最优解$\vx^*$，如果近似满足约束条件，就停止迭代，否则选择更大的惩罚因子，增加惩罚力度。（通常选取等比数列增大惩罚因子）
+
+    \textbf{收敛性介绍与证明略去，暂时只需要了解方法。}
+\end{mybox}
+
+\subsubsection{障碍函数方法}
+\begin{mybox}[blue]{障碍函数}
+    对于不等式约束的问题：$\min f(\vx), s.t. c_i(\vx)\geq0$，可以设置新的目标函数：
+    \[B_1(\vx)=f(\vx)- \mu \sum \ln c_i(\vx)\]
+    \[B_2(\vx)=f(\vx)+ \mu \sum \dfrac{1}{c_i(\vx)}\]
+    当障碍函数极小点从可行域内部逼近可行域边界时，障碍项$\to\infty$，防止迭代点跳出可行域。而与外点罚不同的是，因为约束优化问题的最优解可能就在边界上，为了使障碍函数极小点逼近可行域边界，这里应当取$\mu\to 0$，即降低障碍项的值。
+
+    \textbf{不过与内点罚类似的是，这个方法也会逐渐造成Hesse阵病态。}
+
+    \textbf{内点罚的收敛证明略去。}
+\end{mybox}
+
+\subsubsection{增广Lagrange函数方法}
+\begin{mybox}[blue]{增广Lagrange函数方法}
+    增广Lagrange是在Lagrange函数的基础上，增加二次惩罚项变成\[L(\vx,\mathbf{\lambda}, \mathbf{\mu})=f(\vx)-\sum\lambda_i c_i(\vx)+\dfrac{1}{2}\sum \mu_i c_i^2(\vx)\]
+
+    算法步骤如下：
+    \begin{enumerate}
+        \item 选定初始值和阈值，$k:=0$；
+        \item 求解$\arg\min_{x} L(\vx, \mathbf{\lambda_k}, \mathbf{\mu_k})$，得到对应的极小值点$\vx_{k+1} = \arg\min_{x} L(\vx, \mathbf{\lambda_k}, \mathbf{\mu_k})$；
+        \item 检查这个点是否近似符合约束条件（即：$||c_i(\vx_{k+1})||<\epsilon$），若已经符合则break；
+        \item 若否，则更新每个分量的乘子$\lambda_{i}^{(k+1)} = \lambda_i^{(k)}-\mu_i^{(k)} c_i(\vx_{k})$ ，并选取更大惩罚参数$\mu_{k+1}>\mu_k$转2。
+    \end{enumerate}
+\end{mybox}
+
+\section{复合优化问题}
+\textbf{注：作为初学者，本章内容只需要了解思想和基本算法即可，复杂的理论推导可以暂时忽略。}
+\subsection{近端下降方法}
+\textbf{近端下降方法是求解复合优化问题$\min f(\vx)+g(\vx)$的一类高效算法，其中$f$光滑、$g$可能不光滑但凸。机器学习中的 Lasso 模型（光滑损失 + L1 非光滑正则项）正是其典型应用实例。}
+
+\begin{mybox}[brown]{INTRO}
+    我们先从一种很新的角度review一下梯度下降法，尤其是它的迭代公式的来头。
+
+    在梯度下降法当中，我们通常假定函数$L-$光滑，则有\[f(\vy)-f(\vx)\leq g^T(\vx)(\vy-\vx)+\dfrac{L}{2}||\vy-\vx||^2\]
+
+    配方即有\[f(\vx) \approx f(\vx_k) + g^T(\vx_k)(\vx-\vx_k)+\dfrac{L}{2}||\vx-\vx_k||^2 = \dfrac{L}{2} ||\vx-(\vx_k-\dfrac{1}{L}g(\vx_k))||^2 + C(\vx_k)\]
+
+    其中$C(\vx_k)$是一个常数，那么为了使得$f(\vx)$最小，可以取$\vx_{k+1}=\vx_k -\dfrac{1}{L}g(\vx_k)$，这正是前面已证明的，收敛速度$O(\dfrac{1}{k})$的梯度下降。
+\newline
+
+    \textbf{那么如果是上述的复合优化问题$f(\vx)+h(\vx)$，其中$h(\vx)$是一个不光滑函数呢？}
+
+    同上，我们有\[f(\vx)+h(\vx) \approx h(\vx)+ f(\vx_k) + g^T(\vx_k)(\vx-\vx_k)+\dfrac{L}{2}||\vx-\vx_k||^2 = \dfrac{L}{2} ||\vx-(\vx_k-\dfrac{1}{L}g(\vx_k))||^2 + h(\vx)+ C(\vx_k)\]
+
+    我们记常数$\vc_k = \vx_k-\dfrac{1}{L}g(\vx_k)$，那么我们要优化的函数就是$\dfrac{L}{2} ||\vx-\vc_k||^2 + h(\vx)$，这便成了一个通用的形式。
+\end{mybox}
+
+\begin{mybox}[blue]{近端算子}
+    近端算子是一个$R^n\to R^n$的函数：\[prox_f(\vv)=\arg\min (f(\vx)+\dfrac{1}{2}||\vx-\vv||^2)\]
+\end{mybox}
+\begin{mybox}[blue]{近端下降方法的迭代点列}
+    对于优化问题\[f(\vx)+h(\vx)\]（其中，$f$是可微凸函数，$h$不可微）则优化点列的迭代公式为
+    \[\vx_{k+1}=prox_{\alpha_k h}(\vx_k-\alpha_kg(\vx_k))\]
+\end{mybox}
+\subsection{交替方向乘子方法}
+\begin{mybox}[blue]{交替方向乘子法(ADMM)}
+    考虑约束优化问题\[\min f(\vx) +g(\vz)\quad s.t.\quad A\vx +B\vz =\vc\]
+
+    我们采用Lagrange交替乘子法，写出增广Lagrange函数\[L= f(\vx) +g(\vz) - \lambda^T(A\vx +B\vz -\vc) +\dfrac{\sigma}{2}||A\vx +B\vz -\vc||^2\]
+
+    则根据一般的交替乘子法，迭代步骤为：
+    \[\vx_{k+1}, \vz_{k+1} = \arg\min_{\vx, \vz} [f(\vx) +g(\vz) - \lambda_k^T(A\vx +B\vz -\vc) +\dfrac{\sigma}{2}||A\vx +B\vz -\vc||^2]\]
+    \[\lambda_{k+1} = \lambda_k - \sigma(A\vx_{k+1}+B\vz_{k+1}-\vc)\]
+
+    当然，第一步这种，同时求两个变量的极小值点会比较困难。因此可以将第一步变成\textbf{交替优化：}
+        \[\vx_{k+1} = \arg\min_{\vx} [f(\vx) +g(\vz_k) - \lambda_k^T(A\vx +B\vz_k -\vc) +\dfrac{\sigma}{2}||A\vx +B\vz_k -\vc||^2]\]
+        \[\vz_{k+1} = \arg\min_{\vz} [f(\vx_{k+1}) +g(\vz) - \lambda_k^T(A\vx_{k+1} +B\vz -\vc) +\dfrac{\sigma}{2}||A\vx_{k+1} +B\vz -\vc||^2]\]
+\end{mybox}
+\begin{mybox}[red]{变形：解耦合（去年真题）}
+    考虑无约束优化问题\[\min f(\vx) +g(A\vx)\]
+
+    如果使用ADMM方法，可以增加变量$\vz$将其变成\[\min f(\vx) +g(\vz)\quad s.t. \quad \vz-A\vx=\mathbf{0}\]
+
+    那么完整的迭代过程为 \[\vx_{k+1} = \arg\min_{\vx} [f(\vx) +g(\vz_k) - \lambda_k^T(\vz_k - A\vx) +\dfrac{\sigma}{2}||\vz_k - A\vx||^2]\]
+        \[\vz_{k+1} = \arg\min_{\vz} [f(\vx_{k+1}) +g(\vz) - \lambda_k^T(\vz - A\vx_{k+1}) +\dfrac{\sigma}{2}||\vz - A\vx_{k+1}||^2]\]
+        \[\lambda_{k+1}=\lambda_k-\sigma(\vz_{k+1}-A\vx_{k+1})\]
+\end{mybox}
+
+\textbf{Section 3暂时只要求掌握迭代公式。}
+\end{document}
